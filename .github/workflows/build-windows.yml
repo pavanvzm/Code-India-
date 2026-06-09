@@ -1,0 +1,67 @@
+name: Build Windows Installer
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.10'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -e .
+        pip install pyinstaller
+    
+    - name: Build executable
+      run: |
+        pyinstaller --name CodeAssist --onedir --console `
+          --hidden-import=litellm `
+          --hidden-import=chromadb `
+          --hidden-import=typer `
+          --hidden-import=rich `
+          --hidden-import=pydantic `
+          --hidden-import=pydantic_settings `
+          --hidden-import=yaml `
+          --add-data "codeassist/prompts/templates;codeassist/prompts/templates" `
+          --add-data "examples/config.yaml;examples/config.yaml" `
+          codeassist/main.py
+      shell: pwsh
+    
+    - name: Install NSIS
+      run: |
+        choco install nsis -y
+    
+    - name: Build installer
+      run: |
+        $nsisScript = "build/installer.nsi"
+        $nsisPath = "C:\Program Files (x86)\NSIS\makensis.exe"
+        & $nsisPath $nsisScript
+      shell: pwsh
+    
+    - name: Upload installer artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: CodeAssist-Windows-Installer
+        path: dist/CodeAssist-*-Setup.exe
+    
+    - name: Create Release
+      if: startsWith(github.ref, 'refs/tags/')
+      uses: softprops/action-gh-release@v1
+      with:
+        files: dist/CodeAssist-*-Setup.exe
+        generate_release_notes: true
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,50 @@
+# CodeAssist Configuration
+# Copy this file to config.yaml in your project root and customize as needed.
+
+# LLM Provider Configuration
+# Supported providers: ollama, openai, anthropic, together, openrouter, etc.
+provider: ollama
+model_name: llama3
+
+# API Configuration
+# For Ollama (local), no API key is needed
+# For cloud providers, set your API key here or use environment variable
+# api_key: your-api-key-here
+
+# Base URL for the API endpoint
+# Default is localhost:11434 for Ollama
+base_url: http://localhost:11434
+
+# Context Settings
+# Maximum tokens to use for context window
+context_max_tokens: 8000
+
+# Patterns to exclude from context indexing
+exclude_patterns:
+  - "__pycache__"
+  - "*.pyc"
+  - ".git"
+  - "node_modules"
+  - "venv"
+  - "*.md"
+  - ".env"
+  - "*.log"
+  - "*.txt"
+  - "*.yaml"
+  - "*.yml"
+  - "*.json"
+
+# ChromaDB Settings
+# Directory to store the vector database
+chroma_db_path: ./chroma_db
+
+# Logging Settings
+log_level: INFO
+log_file: ./logs/codeassist.log
+
+# Environment Variable Overrides:
+# All settings can be overridden with environment variables prefixed with CODEASSIST_
+# Examples:
+#   export CODEASSIST_PROVIDER=openai
+#   export CODEASSIST_MODEL_NAME=gpt-4-turbo
+#   export CODEASSIST_API_KEY=sk-...
